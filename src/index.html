@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data: blob:; style-src 'self'; script-src 'self';">
+  <title>拾光便签</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="titlebar">
+    <div class="brand"><span class="brand-mark">拾</span><span>拾光便签</span></div>
+    <div class="titlebar-actions">
+      <button class="top-toggle" id="topToggle" type="button" aria-pressed="false">
+        <span class="pin-icon">◇</span><span>置于顶层</span>
+      </button>
+      <button class="icon-btn" id="settingsButton" type="button" aria-label="AI 设置" title="AI 设置">⚙</button>
+    </div>
+  </header>
+
+  <main class="app-shell">
+    <section class="toolbar" aria-label="便签工具栏">
+      <button class="primary-btn toolbar-new" id="newNoteButton" type="button"><span>＋</span> 新建便签</button>
+      <div class="filter-group" id="filters">
+        <button class="filter active" data-filter="all" type="button">全部 <span id="allCount">0</span></button>
+        <button class="filter" data-filter="open" type="button">展开中</button>
+        <button class="filter" data-filter="collapsed" type="button">已折叠</button>
+      </div>
+      <label class="search-box">
+        <span>⌕</span>
+        <input id="searchInput" type="search" placeholder="搜索便签内容…">
+      </label>
+    </section>
+
+    <section class="notes-grid" id="notesGrid" aria-live="polite"></section>
+  </main>
+
+  <dialog class="settings-dialog" id="settingsDialog">
+    <form method="dialog" id="settingsForm">
+      <div class="dialog-head">
+        <div><p class="eyebrow">AI CONNECTION</p><h2>连接你的 AI</h2></div>
+        <button class="icon-btn close-dialog" value="cancel" aria-label="关闭" type="submit">×</button>
+      </div>
+      <p class="dialog-copy">支持 OpenAI 兼容的 Chat Completions 接口。API Key 加密保存在本机，不会同步。</p>
+      <div class="setting-block">
+        <label for="storagePath">数据保存位置</label>
+        <div class="path-row">
+          <input id="storagePath" type="text" readonly aria-describedby="storageHint">
+          <button class="secondary-btn compact-btn" id="chooseStorage" type="button">选择</button>
+          <button class="secondary-btn compact-btn" id="openStorage" type="button">打开</button>
+        </div>
+        <p class="field-hint" id="storageHint">便签、附件和设置文件将保存在此文件夹中。</p>
+      </div>
+      <div class="setting-block system-setting">
+        <label class="switch-row" for="autoLaunchToggle">
+          <span class="switch-copy"><strong>开机自动启动</strong><small>登录 Windows 后静默驻留在系统托盘</small></span>
+          <input id="autoLaunchToggle" type="checkbox">
+          <span class="switch-control" aria-hidden="true"></span>
+        </label>
+      </div>
+      <div class="setting-block sync-setting">
+        <div class="setting-title-row">
+          <div><strong>局域网便签同步</strong><p class="field-hint">两台电脑需要互相添加对方的局域网 IP</p></div>
+          <button class="secondary-btn compact-btn" id="syncNow" type="button">立即同步</button>
+        </div>
+        <div class="path-row sync-input-row">
+          <input id="syncPeerInput" type="text" inputmode="numeric" placeholder="例如 192.168.1.25">
+          <button class="secondary-btn compact-btn" id="addSyncPeer" type="button">添加 IP</button>
+        </div>
+        <div class="sync-peers" id="syncPeers"></div>
+        <p class="sync-status" id="syncStatus" role="status"></p>
+        <p class="field-hint" id="localIPHint"></p>
+      </div>
+      <label>AI 服务商
+        <select id="apiProvider">
+          <option value="deepseek">DeepSeek</option>
+          <option value="openai">OpenAI</option>
+          <option value="custom">自定义兼容接口</option>
+        </select>
+      </label>
+      <p class="provider-hint" id="providerHint"></p>
+      <label>API 地址<input id="apiEndpoint" type="url" required placeholder="https://api.openai.com/v1/chat/completions"></label>
+      <label>模型名称<input id="apiModel" type="text" required placeholder="gpt-4.1-mini"></label>
+      <label>API Key<input id="apiKey" type="password" placeholder="sk-…" autocomplete="off"></label>
+      <div class="connection-test">
+        <button class="secondary-btn" id="testAI" type="button">测试连接</button>
+        <span id="connectionStatus" role="status">保存前可先验证地址、模型与 Key</span>
+      </div>
+      <div class="dialog-actions">
+        <button class="secondary-btn" value="cancel" type="submit">取消</button>
+        <button class="primary-btn" id="saveSettings" value="default" type="submit">保存设置</button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog class="note-viewer-dialog" id="noteViewerDialog">
+    <div class="viewer-shell">
+      <div class="viewer-head">
+        <input class="viewer-title" id="viewerTitle" aria-label="便签标题">
+        <button class="icon-btn" id="closeViewer" type="button" aria-label="关闭全屏查看">×</button>
+      </div>
+      <textarea class="viewer-content" id="viewerContent" placeholder="写下此刻的想法…"></textarea>
+      <div class="viewer-attachments" id="viewerAttachments"></div>
+      <div class="viewer-ai" id="viewerAI">
+        <div class="viewer-ai-head">
+          <span>✦ AI 整理</span>
+          <button class="tool-btn" id="viewerAIToggle" type="button">收起</button>
+        </div>
+        <div class="viewer-ai-content" id="viewerAIContent"></div>
+      </div>
+    </div>
+  </dialog>
+
+  <div class="toast" id="toast" role="status"></div>
+  <script src="app.js"></script>
+</body>
+</html>

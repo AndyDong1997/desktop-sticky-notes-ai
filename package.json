@@ -1,0 +1,14 @@
+{
+  "name": "desktop-sticky-notes-ai",
+  "version": "1.0.0",
+  "license": "MIT",
+  "description": "无需登录的本地 AI 桌面便签",
+  "main": "src/main.js",
+  "scripts": {
+    "start": "electron .",
+    "check": "node --check src/main.js && node --check src/preload.js && node --check src/app.js"
+  },
+  "devDependencies": {
+    "electron": "^43.1.0"
+  }
+}
